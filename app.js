@@ -40,7 +40,7 @@ async function api(method, path, body = null) {
   });
   if (!res.ok) {
     const e = await res.json().catch(() => ({}));
-    throw new Error(e.message || `Error ${res.status}`);
+    throw new Error(`[${res.status}] ${e.message || res.statusText}`);
   }
   return res.status === 204 ? null : res.json();
 }
@@ -72,11 +72,15 @@ async function fetchExpenses() {
 }
 
 async function saveExpense(title, amount, category, date, notes) {
-  await api('POST', `/repos/${S.owner}/${S.repo}/issues`, {
+  // Create issue first (without labels to isolate failures)
+  const issue = await api('POST', `/repos/${S.owner}/${S.repo}/issues`, {
     title,
     body: JSON.stringify({ amount, date, notes }),
-    labels: ['gasto', `cat:${category}`],
   });
+  // Apply labels separately so a label error doesn't kill the whole save
+  await api('POST', `/repos/${S.owner}/${S.repo}/issues/${issue.number}/labels`, {
+    labels: ['gasto', `cat:${category}`],
+  }).catch(err => console.warn('Labels no aplicados:', err.message));
 }
 
 async function closeExpense(number) {

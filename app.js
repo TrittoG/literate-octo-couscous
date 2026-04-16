@@ -13,7 +13,7 @@ const CATS = [
 
 // ===== STATE =====
 const S = {
-  token:    localStorage.getItem('gastro_token')    || '',
+  token:    (localStorage.getItem('gastro_token')    || '').trim(),
   owner:    localStorage.getItem('gastro_owner')    || '',
   repo:     localStorage.getItem('gastro_repo')     || '',
   currency: localStorage.getItem('gastro_currency') || '$',
@@ -32,7 +32,7 @@ async function api(method, path, body = null) {
   const res = await fetch(`https://api.github.com${path}`, {
     method,
     headers: {
-      Authorization: `token ${S.token}`,
+      Authorization: `Bearer ${S.token}`,
       Accept: 'application/vnd.github.v3+json',
       'Content-Type': 'application/json',
     },
